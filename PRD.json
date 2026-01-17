@@ -1,0 +1,364 @@
+{
+  "project": "Compass Android App",
+  "version": "1.0",
+  "requirements": [
+    {
+      "category": "Visual/UI",
+      "description": "Traditional circular compass dial with rotating animation",
+      "steps_to_verify": [
+        "Launch app on physical device",
+        "Rotate device horizontally 360 degrees",
+        "Verify circular compass dial visible on screen",
+        "Verify dial rotates smoothly in opposite direction to device rotation",
+        "Verify no visible lag or stuttering in rotation animation"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Display cardinal directions (N, NE, E, SE, S, SW, W, NW) on compass dial",
+      "steps_to_verify": [
+        "Launch app",
+        "Point device north (use known reference or another compass)",
+        "Verify 'N' marker aligned with north direction",
+        "Rotate device through all 8 cardinal directions",
+        "Verify all 8 cardinal markers visible and correctly positioned (45° apart)"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Display current bearing in degrees (0-360°) as prominent text",
+      "steps_to_verify": [
+        "Launch app",
+        "Point device north",
+        "Verify bearing shows value near 0° or 360°",
+        "Rotate device clockwise",
+        "Verify bearing increases from 0° → 90° → 180° → 270° → 360°",
+        "Verify text updates smoothly without jumps at 360°/0° boundary"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Display cardinal direction abbreviation as text (e.g., 'N', 'SW', 'E')",
+      "steps_to_verify": [
+        "Launch app",
+        "Point device north (0°)",
+        "Verify text shows 'N'",
+        "Rotate to 45° - verify shows 'NE'",
+        "Rotate to 90° - verify shows 'E'",
+        "Rotate to 225° - verify shows 'SW'",
+        "Test all 8 directions match bearing value"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Display GPS coordinates (latitude/longitude) with hemisphere indicators",
+      "steps_to_verify": [
+        "Launch app with location permission granted",
+        "Wait up to 60 seconds for GPS fix",
+        "Verify coordinates displayed in format: '[XX.XXXX]° [N/S], [XX.XXXX]° [E/W]'",
+        "Verify coordinates update periodically (every 10 seconds)",
+        "Cross-reference with Maps app to confirm accuracy within ~50 meters"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Display altitude/elevation in meters",
+      "steps_to_verify": [
+        "Launch app with location permission granted",
+        "Wait for GPS fix",
+        "Verify altitude displayed with 'm' unit suffix",
+        "If GPS doesn't provide altitude, verify graceful handling (e.g., '0 m' or 'N/A')"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Dark theme only - entire app uses dark color scheme",
+      "steps_to_verify": [
+        "Launch app",
+        "Verify background is dark (not light/white)",
+        "Verify text is light colored for readability",
+        "Verify compass dial has dark appearance",
+        "Toggle device system theme - verify app remains dark regardless"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Visual/UI",
+      "description": "Fixed north indicator (red arrow/marker) in center that doesn't rotate",
+      "steps_to_verify": [
+        "Launch app",
+        "Rotate device 360 degrees",
+        "Verify center indicator always points upward relative to device",
+        "Verify indicator is red or visually distinct color",
+        "Verify dial rotates around fixed indicator"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Sensors",
+      "description": "Sensor fusion combining accelerometer and magnetometer for accurate azimuth",
+      "steps_to_verify": [
+        "Launch app on physical device",
+        "Tilt device at various angles (not flat)",
+        "Verify compass continues to work accurately when tilted",
+        "Point device north while tilted - verify shows ~0°",
+        "Verify rotation matrix approach compensates for device orientation"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Sensors",
+      "description": "Smooth filtered sensor updates (no jittery movement)",
+      "steps_to_verify": [
+        "Launch app",
+        "Hold device steady pointing in one direction",
+        "Verify compass dial not jittering or rapidly oscillating",
+        "Make small movements - verify dial responds smoothly",
+        "Verify low-pass filter implemented (α ≈ 0.15)"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Sensors",
+      "description": "Correct azimuth normalization (0-360° range)",
+      "steps_to_verify": [
+        "Launch app",
+        "Point device north - verify shows 0° or 360° (not negative values)",
+        "Point device south - verify shows 180°",
+        "Slowly rotate through 360°/0° boundary",
+        "Verify no jumps to negative values or values > 360°"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Sensors",
+      "description": "Proper sensor lifecycle management (register in onResume, unregister in onPause)",
+      "steps_to_verify": [
+        "Launch app - verify compass works",
+        "Press home button",
+        "Open another app and use for 1 minute",
+        "Return to compass app",
+        "Verify compass resumes working immediately",
+        "Check battery stats - verify sensors not running when app in background"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Location",
+      "description": "Request location permission on first launch",
+      "steps_to_verify": [
+        "Install fresh app (uninstall first if needed)",
+        "Launch app",
+        "Verify location permission dialog appears immediately or within 1 second",
+        "Verify dialog explains why permission needed"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Location",
+      "description": "GPS coordinates display requires location permission",
+      "steps_to_verify": [
+        "Grant location permission",
+        "Verify GPS coordinates appear after GPS fix",
+        "Uninstall and reinstall app",
+        "Deny location permission",
+        "Verify GPS coordinates not displayed or show 'Permission denied' message"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Location",
+      "description": "Graceful handling of permission denial (compass still works)",
+      "steps_to_verify": [
+        "Deny location permission",
+        "Verify compass bearing and direction still function",
+        "Verify GPS coordinates show error message, not crash",
+        "Verify altitude hidden or shows N/A",
+        "Verify app doesn't crash or become unusable"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Location",
+      "description": "FusedLocationProviderClient with 10-second update interval",
+      "steps_to_verify": [
+        "Grant location permission and wait for GPS fix",
+        "Note GPS coordinates value",
+        "Walk 20+ meters in any direction",
+        "Wait 10-15 seconds",
+        "Verify coordinates updated to new position",
+        "Verify updates occur approximately every 10 seconds (not faster than 5s or slower than 15s)"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Calibration",
+      "description": "Calibration dialog appears when sensor accuracy is low",
+      "steps_to_verify": [
+        "Launch app",
+        "Move device near strong magnetic interference (laptop, metal desk, speakers)",
+        "Wait for sensor accuracy to degrade",
+        "Verify calibration dialog appears with instructions",
+        "Verify dialog mentions figure-8 pattern or similar calibration motion"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Calibration",
+      "description": "Calibration dialog auto-dismisses when accuracy improves",
+      "steps_to_verify": [
+        "Trigger calibration dialog (move near magnetic interference)",
+        "Move device in figure-8 pattern away from interference",
+        "Verify dialog automatically dismisses when sensor accuracy improves to medium/high",
+        "Verify compass readings become stable after calibration"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Calibration",
+      "description": "Monitor sensor accuracy using onAccuracyChanged callback",
+      "steps_to_verify": [
+        "Test app in area with good magnetic field (outdoors, away from interference)",
+        "Verify no calibration dialog appears",
+        "Move near interference and verify dialog triggers",
+        "Verify app correctly distinguishes between UNRELIABLE/LOW vs MEDIUM/HIGH accuracy"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Orientation",
+      "description": "Portrait orientation only (app doesn't rotate to landscape)",
+      "steps_to_verify": [
+        "Launch app in portrait",
+        "Enable device auto-rotate",
+        "Rotate device to landscape",
+        "Verify app stays in portrait orientation",
+        "Verify no layout shift or rotation animation",
+        "Check AndroidManifest has screenOrientation='portrait'"
+      ],
+      "passes": false
+    },
+    {
+      "category": "User Experience",
+      "description": "Default screen timeout behavior (screen can turn off)",
+      "steps_to_verify": [
+        "Launch app",
+        "Set device screen timeout to 30 seconds",
+        "Leave app open without interaction",
+        "Verify screen dims and turns off after timeout",
+        "Verify app doesn't force screen to stay on (no WAKE_LOCK or FLAG_KEEP_SCREEN_ON)"
+      ],
+      "passes": false
+    },
+    {
+      "category": "User Experience",
+      "description": "Handle 360°/0° wraparound smoothly (no sudden jumps in rotation)",
+      "steps_to_verify": [
+        "Launch app pointing north (0°)",
+        "Slowly rotate device counterclockwise (359°, 358°, 357°...)",
+        "Continue past 0° boundary",
+        "Verify smooth continuous rotation with no sudden 360° jump",
+        "Verify bearing text smoothly transitions 2° → 1° → 0°/360° → 359°"
+      ],
+      "passes": false
+    },
+    {
+      "category": "User Experience",
+      "description": "Smooth rotation animation (200ms interpolation)",
+      "steps_to_verify": [
+        "Launch app",
+        "Make quick 90° rotation of device",
+        "Verify compass dial animation catches up smoothly",
+        "Verify animation duration feels natural (not instant snap, not sluggish lag)",
+        "Verify ValueAnimator or similar animation framework used"
+      ],
+      "passes": false
+    },
+    {
+      "category": "User Experience",
+      "description": "Handle missing sensors gracefully (error message if no magnetometer)",
+      "steps_to_verify": [
+        "Check sensor availability in code",
+        "If magnetometer missing, verify app shows error and exits gracefully",
+        "On device with sensors, verify check passes and app runs normally",
+        "Verify no crashes on sensor initialization"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Permissions",
+      "description": "ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION in manifest",
+      "steps_to_verify": [
+        "Open AndroidManifest.xml",
+        "Verify both permissions declared",
+        "Build app and check merged manifest",
+        "Install app and check app info - verify location permission listed"
+      ],
+      "passes": true
+    },
+    {
+      "category": "Permissions",
+      "description": "Permission rationale shown before requesting if previously denied",
+      "steps_to_verify": [
+        "Install app and deny permission once",
+        "Open app again",
+        "Verify rationale dialog appears explaining why permission needed",
+        "Grant permission after rationale",
+        "Verify GPS data starts working"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Permissions",
+      "description": "Link to app settings if permission permanently denied",
+      "steps_to_verify": [
+        "Deny permission and check 'Don't ask again'",
+        "Reopen app",
+        "Verify message about denied permission",
+        "Verify link/button to open app settings",
+        "Click link - verify opens to app permission settings"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Build/Config",
+      "description": "Google Play Services Location dependency added to build.gradle.kts",
+      "steps_to_verify": [
+        "Open app/build.gradle.kts",
+        "Verify 'com.google.android.gms:play-services-location' dependency present",
+        "Verify version is 21.0.1 or newer",
+        "Run './gradlew dependencies' and confirm dependency resolved"
+      ],
+      "passes": true
+    },
+    {
+      "category": "Build/Config",
+      "description": "Sensor features declared in manifest (accelerometer, compass)",
+      "steps_to_verify": [
+        "Open AndroidManifest.xml",
+        "Verify <uses-feature> tags for accelerometer and compass",
+        "Verify android:required='true' to prevent installation on incompatible devices",
+        "Check Play Store filtering would exclude devices without sensors"
+      ],
+      "passes": false
+    },
+    {
+      "category": "Build/Config",
+      "description": "MainActivity declared in manifest with correct theme and orientation",
+      "steps_to_verify": [
+        "Open AndroidManifest.xml",
+        "Verify <activity android:name='.MainActivity'> declared",
+        "Verify android:screenOrientation='portrait'",
+        "Verify android:exported='true' with MAIN/LAUNCHER intent filter",
+        "Verify theme references dark theme"
+      ],
+      "passes": false
+    }
+  ]
+}
