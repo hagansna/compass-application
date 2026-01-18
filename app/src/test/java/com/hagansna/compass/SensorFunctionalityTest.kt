@@ -211,11 +211,11 @@ class SensorFunctionalityTest {
     fun testSensorListenersRegisteredOnResume() {
         // Add mock sensors before creating the activity
         val shadowSensorManager = shadowOf(sensorManager)
-        val mockAccelerometer = Shadow.newInstanceOf(Sensor::class.java)
-        val mockMagnetometer = Shadow.newInstanceOf(Sensor::class.java)
+        val mockAccelerometer = ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER)
+        val mockMagnetometer = ShadowSensor.newInstance(Sensor.TYPE_MAGNETIC_FIELD)
 
-        shadowSensorManager.addSensor(Sensor.TYPE_ACCELEROMETER, mockAccelerometer)
-        shadowSensorManager.addSensor(Sensor.TYPE_MAGNETIC_FIELD, mockMagnetometer)
+        shadowSensorManager.addSensor(mockAccelerometer)
+        shadowSensorManager.addSensor(mockMagnetometer)
 
         val activityController = Robolectric.buildActivity(MainActivity::class.java)
         val testActivity = activityController.create().start().resume().get()

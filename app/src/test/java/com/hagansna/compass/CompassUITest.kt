@@ -1,20 +1,44 @@
 package com.hagansna.compass
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSensor
 
 /**
  * Tests for compass UI layout and integration with MainActivity.
  * Verifies that all UI components are present and properly configured.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28])
+@Config(sdk = [34])
 class CompassUITest {
+
+    private lateinit var sensorManager: SensorManager
+
+    @Before
+    fun setUp() {
+        // Get sensor manager and add mock sensors so activity doesn't finish
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val shadowSensorManager = shadowOf(sensorManager)
+
+        // Add required sensors
+        val mockAccelerometer = ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER)
+        val mockMagnetometer = ShadowSensor.newInstance(Sensor.TYPE_MAGNETIC_FIELD)
+
+        shadowSensorManager.addSensor(mockAccelerometer)
+        shadowSensorManager.addSensor(mockMagnetometer)
+    }
 
     @Test
     fun testActivityLayoutContainsCompassView() {
