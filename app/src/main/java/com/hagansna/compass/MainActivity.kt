@@ -6,6 +6,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import kotlin.math.abs
@@ -19,6 +20,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
     private var magnetometer: Sensor? = null
+
+    // UI components
+    private lateinit var compassView: CompassView
+    private lateinit var bearingText: TextView
+    private lateinit var directionText: TextView
+    private lateinit var coordinatesText: TextView
+    private lateinit var altitudeText: TextView
 
     // Arrays to store sensor data
     private val gravity = FloatArray(3)
@@ -41,8 +49,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // TODO: Set content view once layout is created
-        // setContentView(R.layout.activity_main)
+        setContentView(R.layout.activity_main)
+
+        // Initialize UI components
+        compassView = findViewById(R.id.compassView)
+        bearingText = findViewById(R.id.bearingText)
+        directionText = findViewById(R.id.directionText)
+        coordinatesText = findViewById(R.id.coordinatesText)
+        altitudeText = findViewById(R.id.altitudeText)
 
         // Initialize sensor manager
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -144,7 +158,26 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
             // Update current azimuth
             currentAzimuth = azimuthInDegrees
+
+            // Update UI on main thread
+            runOnUiThread {
+                updateUI()
+            }
         }
+    }
+
+    /**
+     * Updates all UI components with current sensor data.
+     */
+    private fun updateUI() {
+        // Update compass dial rotation
+        compassView.setBearing(currentAzimuth)
+
+        // Update bearing text
+        bearingText.text = "${currentAzimuth.toInt()}°"
+
+        // Update direction text
+        directionText.text = getCardinalDirection()
     }
 
     /**

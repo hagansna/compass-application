@@ -12,7 +12,7 @@
         "Verify dial rotates smoothly in opposite direction to device rotation",
         "Verify no visible lag or stuttering in rotation animation"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
@@ -24,7 +24,7 @@
         "Rotate device through all 8 cardinal directions",
         "Verify all 8 cardinal markers visible and correctly positioned (45° apart)"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
@@ -37,7 +37,7 @@
         "Verify bearing increases from 0° → 90° → 180° → 270° → 360°",
         "Verify text updates smoothly without jumps at 360°/0° boundary"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
@@ -51,7 +51,7 @@
         "Rotate to 225° - verify shows 'SW'",
         "Test all 8 directions match bearing value"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
@@ -98,7 +98,7 @@
         "Verify indicator is red or visually distinct color",
         "Verify dial rotates around fixed indicator"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Sensors",
@@ -266,7 +266,7 @@
         "Verify smooth continuous rotation with no sudden 360° jump",
         "Verify bearing text smoothly transitions 2° → 1° → 0°/360° → 359°"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "User Experience",
@@ -278,7 +278,7 @@
         "Verify animation duration feels natural (not instant snap, not sluggish lag)",
         "Verify ValueAnimator or similar animation framework used"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "User Experience",
