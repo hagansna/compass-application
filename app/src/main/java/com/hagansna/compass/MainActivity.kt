@@ -1,6 +1,8 @@
 package com.hagansna.compass
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -8,7 +10,10 @@ import android.hardware.SensorManager
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import kotlin.math.abs
 
 /**
@@ -47,6 +52,32 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     var currentAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE
         private set
 
+    // Permission request launcher
+    private val locationPermissionRequest = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        when {
+            permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true -> {
+                // Fine location access granted
+                Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show()
+                // TODO: Start location updates in future implementation
+            }
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
+                // Coarse location access granted
+                Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show()
+                // TODO: Start location updates in future implementation
+            }
+            else -> {
+                // No location access granted
+                Toast.makeText(
+                    this,
+                    "Location permission denied. GPS features unavailable.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -73,7 +104,61 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 Toast.LENGTH_LONG
             ).show()
             finish()
+            return
         }
+
+        // Request location permissions on first launch
+        checkAndRequestLocationPermissions()
+    }
+
+    /**
+     * Checks if location permissions are granted and requests them if not.
+     * Shows a rationale dialog explaining why permissions are needed before requesting.
+     */
+    private fun checkAndRequestLocationPermissions() {
+        val hasFineLocation = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val hasCoarseLocation = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!hasFineLocation && !hasCoarseLocation) {
+            // Show rationale dialog before requesting permission
+            showLocationPermissionRationale()
+        }
+    }
+
+    /**
+     * Shows a dialog explaining why location permission is needed.
+     * Displays rationale before requesting location permissions.
+     */
+    private fun showLocationPermissionRationale() {
+        AlertDialog.Builder(this)
+            .setTitle("Location Permission Required")
+            .setMessage("This app needs location permission to display GPS coordinates and altitude. The compass will work without this permission, but location features will be unavailable.")
+            .setPositiveButton("Grant Permission") { _, _ ->
+                // Request location permissions
+                locationPermissionRequest.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    )
+                )
+            }
+            .setNegativeButton("Not Now") { dialog, _ ->
+                dialog.dismiss()
+                Toast.makeText(
+                    this,
+                    "GPS features will be unavailable without location permission",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            .setCancelable(false)
+            .show()
     }
 
     override fun onResume() {

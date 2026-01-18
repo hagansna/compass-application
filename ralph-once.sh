@@ -1,6 +1,6 @@
 #!/bin/bash
 
-docker sandbox run claude --permission-mode acceptEdits "@PRD.json @progress.txt \
+claude --permission-mode acceptEdits "@PRD.json @progress.txt \
 1. Read the PRD and progress files. \
 2. Find the high priority incomplete task and implement it. \
 3. YOU choose which task is highest priority. \
