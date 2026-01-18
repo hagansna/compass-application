@@ -18,7 +18,11 @@ import org.junit.Assert.*
  * - App remains dark regardless of system theme setting
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28])
+@Config(
+    sdk = [35],
+    manifest = Config.DEFAULT_MANIFEST_NAME,
+    application = android.app.Application::class
+)
 class DarkThemeTest {
 
     @Test
