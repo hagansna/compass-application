@@ -2,18 +2,22 @@ package com.hagansna.compass
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.provider.Settings
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.*
 import kotlin.math.abs
@@ -84,13 +88,26 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 startLocationUpdates()
             }
             else -> {
-                // No location access granted
+                // No location access granted - check if we should show rationale or settings
                 hasLocationPermission = false
-                Toast.makeText(
+
+                // Check if we should show permission rationale
+                val shouldShowRationale = ActivityCompat.shouldShowRequestPermissionRationale(
                     this,
-                    "Location permission denied. GPS features unavailable.",
-                    Toast.LENGTH_LONG
-                ).show()
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) || ActivityCompat.shouldShowRequestPermissionRationale(
+                    this,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+
+                if (shouldShowRationale) {
+                    // User denied but didn't check "Don't ask again" - show rationale
+                    showPermissionRationaleAfterDenial()
+                } else {
+                    // User permanently denied (checked "Don't ask again") - show settings link
+                    showPermissionSettingsDialog()
+                }
+
                 updateLocationUI()
             }
         }
@@ -156,7 +173,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     /**
      * Checks if location permissions are granted and requests them if not.
-     * Shows a rationale dialog explaining why permissions are needed before requesting.
+     * On first launch, requests permissions directly.
      */
     private fun checkAndRequestLocationPermissions() {
         val hasFineLocation = ContextCompat.checkSelfPermission(
@@ -174,22 +191,32 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             hasLocationPermission = true
             startLocationUpdates()
         } else {
-            // Show rationale dialog before requesting permission
+            // Request location permissions directly on first launch
             hasLocationPermission = false
-            showLocationPermissionRationale()
+            locationPermissionRequest.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
         }
     }
 
     /**
-     * Shows a dialog explaining why location permission is needed.
-     * Displays rationale before requesting location permissions.
+     * Shows a dialog explaining why location permission is needed after user denies permission.
+     * This appears when shouldShowRequestPermissionRationale() returns true.
+     * Provides option to grant permission or skip.
      */
-    private fun showLocationPermissionRationale() {
+    private fun showPermissionRationaleAfterDenial() {
         AlertDialog.Builder(this)
             .setTitle("Location Permission Required")
-            .setMessage("This app needs location permission to display GPS coordinates and altitude. The compass will work without this permission, but location features will be unavailable.")
+            .setMessage(
+                "This app needs location permission to display GPS coordinates and altitude.\n\n" +
+                "The compass will work without this permission, but location features will be unavailable.\n\n" +
+                "Would you like to grant location permission?"
+            )
             .setPositiveButton("Grant Permission") { _, _ ->
-                // Request location permissions
+                // Request location permissions again
                 locationPermissionRequest.launch(
                     arrayOf(
                         Manifest.permission.ACCESS_FINE_LOCATION,
@@ -205,7 +232,34 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     Toast.LENGTH_LONG
                 ).show()
             }
-            .setCancelable(false)
+            .setCancelable(true)
+            .show()
+    }
+
+    /**
+     * Shows a dialog with a link to app settings when permission is permanently denied.
+     * This appears when user checks "Don't ask again" and denies permission.
+     * Provides a button to open app settings where user can manually grant permission.
+     */
+    private fun showPermissionSettingsDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Location Permission Denied")
+            .setMessage(
+                "Location permission has been permanently denied.\n\n" +
+                "To enable GPS features, you need to grant location permission in app settings.\n\n" +
+                "The compass will continue to work, but GPS coordinates and altitude will not be available."
+            )
+            .setPositiveButton("Open Settings") { _, _ ->
+                // Open app settings page
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", packageName, null)
+                }
+                startActivity(intent)
+            }
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setCancelable(true)
             .show()
     }
 
