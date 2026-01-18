@@ -358,7 +358,7 @@
         "Verify android:exported='true' with MAIN/LAUNCHER intent filter",
         "Verify theme references dark theme"
       ],
-      "passes": false
+      "passes": true
     }
   ]
 }
