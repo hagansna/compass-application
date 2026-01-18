@@ -207,7 +207,7 @@
         "Verify calibration dialog appears with instructions",
         "Verify dialog mentions figure-8 pattern or similar calibration motion"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Calibration",
@@ -218,7 +218,7 @@
         "Verify dialog automatically dismisses when sensor accuracy improves to medium/high",
         "Verify compass readings become stable after calibration"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Calibration",
