@@ -1,20 +1,19 @@
 package com.hagansna.compass
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
+import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
-import android.view.animation.LinearInterpolator
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Custom view that displays a traditional circular compass dial with rotating animation.
- * The dial rotates smoothly in the opposite direction to device rotation.
+ * Custom view that displays a traditional circular compass dial with smooth rotation.
+ * The dial rotates smoothly in the opposite direction to device rotation using
+ * low-pass filtering for smooth transitions without animation overhead.
  * Displays cardinal directions (N, NE, E, SE, S, SW, W, NW) around the compass dial.
  */
 class CompassView @JvmOverloads constructor(
@@ -56,55 +55,53 @@ class CompassView @JvmOverloads constructor(
     // Current rotation angle (in degrees)
     private var currentRotation = 0f
 
-    // Target rotation angle for animation
-    private var targetRotation = 0f
-
-    // Animation object
-    private var rotationAnimator: ValueAnimator? = null
+    // Low-pass filter coefficient (0.0 - 1.0)
+    // Higher value = more smoothing but more lag
+    // Lower value = more responsive but less smooth
+    private val SMOOTHING_FACTOR = 0.15f
 
     // Cardinal directions
     private val cardinalDirections = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
+    // Cached path for north indicator to avoid allocations in onDraw
+    private val northIndicatorPath = Path()
+
+    init {
+        // Enable hardware acceleration for smoother rendering
+        setLayerType(LAYER_TYPE_HARDWARE, null)
+    }
+
     /**
-     * Sets the bearing (azimuth) and animates the compass dial rotation.
+     * Sets the bearing (azimuth) with smooth low-pass filtering.
      * The dial rotates in the opposite direction to device rotation.
+     * Uses low-pass filter for smooth transitions without animation overhead.
      *
      * @param bearing Current azimuth in degrees (0-360)
      */
     fun setBearing(bearing: Float) {
         // The dial should rotate opposite to the device rotation
-        // If device points north (0°), dial should show N at top
-        // If device points east (90°), dial should rotate 90° counterclockwise
-        targetRotation = -bearing
+        val targetRotation = -bearing
 
-        // Handle 360°/0° wraparound to ensure smooth rotation
-        val diff = targetRotation - currentRotation
-        if (diff > 180f) {
-            currentRotation += 360f
-        } else if (diff < -180f) {
-            currentRotation -= 360f
+        // Calculate shortest rotation difference, accounting for wraparound
+        var diff = targetRotation - currentRotation
+
+        // Normalize difference to [-180, 180] range
+        while (diff > 180f) {
+            diff -= 360f
+        }
+        while (diff < -180f) {
+            diff += 360f
         }
 
-        // Animate rotation with 200ms duration
-        animateRotation()
-    }
+        // Apply low-pass filter for smooth rotation
+        // This provides smooth transitions without animation overhead
+        currentRotation += diff * SMOOTHING_FACTOR
 
-    /**
-     * Animates the rotation from current position to target position.
-     * Uses 200ms duration with linear interpolation for smooth animation.
-     */
-    private fun animateRotation() {
-        rotationAnimator?.cancel()
+        // Normalize current rotation to [0, 360] range to prevent overflow
+        currentRotation = (currentRotation % 360f + 360f) % 360f
 
-        rotationAnimator = ValueAnimator.ofFloat(currentRotation, targetRotation).apply {
-            duration = 200
-            interpolator = LinearInterpolator()
-            addUpdateListener { animation ->
-                currentRotation = animation.animatedValue as Float
-                invalidate()
-            }
-            start()
-        }
+        // Trigger redraw
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -183,6 +180,7 @@ class CompassView @JvmOverloads constructor(
     /**
      * Draws a fixed north indicator (red triangle) at the top center.
      * This indicator doesn't rotate and always points upward relative to the device.
+     * Uses a cached path to avoid allocations per frame.
      *
      * @param canvas Canvas to draw on
      * @param centerX Center X coordinate
@@ -193,15 +191,14 @@ class CompassView @JvmOverloads constructor(
         val indicatorSize = 30f
         val topY = centerY - radius + 15f
 
-        // Draw triangle pointing upward
-        val path = android.graphics.Path().apply {
-            moveTo(centerX, topY - indicatorSize) // Top point
-            lineTo(centerX - indicatorSize / 2, topY) // Bottom left
-            lineTo(centerX + indicatorSize / 2, topY) // Bottom right
-            close()
-        }
+        // Reuse cached path to avoid allocations
+        northIndicatorPath.reset()
+        northIndicatorPath.moveTo(centerX, topY - indicatorSize) // Top point
+        northIndicatorPath.lineTo(centerX - indicatorSize / 2, topY) // Bottom left
+        northIndicatorPath.lineTo(centerX + indicatorSize / 2, topY) // Bottom right
+        northIndicatorPath.close()
 
-        canvas.drawPath(path, northIndicatorPaint)
+        canvas.drawPath(northIndicatorPath, northIndicatorPaint)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
