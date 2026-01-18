@@ -1,7 +1,6 @@
 package com.hagansna.compass
 
 import android.content.pm.ActivityInfo
-import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +21,7 @@ import org.junit.Assert.*
  * 3. Ensure orientation setting prevents landscape rotation
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [Build.VERSION_CODES.P])
+@Config(sdk = [28])
 class PortraitOrientationTest {
 
     @Test

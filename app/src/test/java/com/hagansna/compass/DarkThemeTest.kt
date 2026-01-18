@@ -18,7 +18,7 @@ import org.junit.Assert.*
  * - App remains dark regardless of system theme setting
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [28])
 class DarkThemeTest {
 
     @Test

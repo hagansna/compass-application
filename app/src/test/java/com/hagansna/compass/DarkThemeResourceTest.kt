@@ -13,8 +13,21 @@ import java.io.File
  */
 class DarkThemeResourceTest {
 
-    private val projectRoot = File(System.getProperty("user.dir"))
-    private val resDir = File(projectRoot, "app/src/main/res")
+    private val projectRoot = File(System.getProperty("user.dir") ?: ".")
+    private val resDir: File by lazy {
+        // Try to find the res directory - could be in app/src/main/res or src/main/res
+        val appResDir = File(projectRoot, "app/src/main/res")
+        val srcResDir = File(projectRoot, "src/main/res")
+        when {
+            appResDir.exists() -> appResDir
+            srcResDir.exists() -> srcResDir
+            else -> {
+                // We might be running from the app directory already
+                val localResDir = File(projectRoot, "../src/main/res")
+                if (localResDir.exists()) localResDir else appResDir
+            }
+        }
+    }
 
     @Test
     fun testThemeXmlExists() {
