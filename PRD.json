@@ -346,7 +346,7 @@
         "Verify android:required='true' to prevent installation on incompatible devices",
         "Check Play Store filtering would exclude devices without sensors"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Build/Config",

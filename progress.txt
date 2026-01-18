@@ -21,3 +21,20 @@
 ### PRD Requirements Completed
 - Build/Config: Google Play Services Location dependency added to build.gradle.kts (lines 331-338)
 - Permissions: ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION in manifest (lines 294-303)
+
+## 2026-01-18
+
+### Completed: Sensor Features Declared in AndroidManifest.xml
+- Added accelerometer sensor feature declaration with android:required="true"
+- Added compass sensor feature declaration with android:required="true"
+- Created ManifestSensorFeaturesTest.kt with comprehensive test suite (4 tests)
+- Tests verify proper uses-feature tags with required=true attribute
+- Features marked as required prevent app installation on devices without these sensors
+- Manual verification confirmed both sensor features correctly declared
+- Committed changes to git repository
+- Status: COMPLETE ✓
+
+### PRD Requirements Completed (Updated)
+- Build/Config: Google Play Services Location dependency added to build.gradle.kts (lines 331-338)
+- Permissions: ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION in manifest (lines 294-303)
+- Build/Config: Sensor features declared in manifest (accelerometer, compass) (lines 341-349)
