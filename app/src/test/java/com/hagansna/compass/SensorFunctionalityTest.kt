@@ -228,10 +228,17 @@ class SensorFunctionalityTest {
 
     @Test
     fun testSensorListenersUnregisteredOnPause() {
+        // Add mock sensors before creating the activity
+        val shadowSensorManager = shadowOf(sensorManager)
+        val mockAccelerometer = ShadowSensor.newInstance(Sensor.TYPE_ACCELEROMETER)
+        val mockMagnetometer = ShadowSensor.newInstance(Sensor.TYPE_MAGNETIC_FIELD)
+
+        shadowSensorManager.addSensor(mockAccelerometer)
+        shadowSensorManager.addSensor(mockMagnetometer)
+
         val activityController = Robolectric.buildActivity(MainActivity::class.java)
         val testActivity = activityController.create().start().resume().pause().get()
 
-        val shadowSensorManager = shadowOf(sensorManager)
         assertFalse(
             "Sensor listeners should be unregistered after onPause",
             shadowSensorManager.hasListener(testActivity)

@@ -8,12 +8,14 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
+import android.os.Looper
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.gms.location.*
 import kotlin.math.abs
 
 /**
@@ -32,6 +34,15 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var directionText: TextView
     private lateinit var coordinatesText: TextView
     private lateinit var altitudeText: TextView
+
+    // Location components
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private lateinit var locationRequest: LocationRequest
+    private lateinit var locationCallback: LocationCallback
+    private var hasLocationPermission = false
+    private var currentLatitude: Double? = null
+    private var currentLongitude: Double? = null
+    private var currentAltitude: Double? = null
 
     // Arrays to store sensor data
     private val gravity = FloatArray(3)
@@ -59,21 +70,25 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         when {
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true -> {
                 // Fine location access granted
+                hasLocationPermission = true
                 Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show()
-                // TODO: Start location updates in future implementation
+                startLocationUpdates()
             }
             permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
                 // Coarse location access granted
+                hasLocationPermission = true
                 Toast.makeText(this, "Location permission granted", Toast.LENGTH_SHORT).show()
-                // TODO: Start location updates in future implementation
+                startLocationUpdates()
             }
             else -> {
                 // No location access granted
+                hasLocationPermission = false
                 Toast.makeText(
                     this,
                     "Location permission denied. GPS features unavailable.",
                     Toast.LENGTH_LONG
                 ).show()
+                updateLocationUI()
             }
         }
     }
@@ -107,6 +122,31 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             return
         }
 
+        // Initialize location client and request
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        // Create location request with 10-second update interval
+        locationRequest = LocationRequest.Builder(
+            Priority.PRIORITY_HIGH_ACCURACY,
+            10000L // 10 seconds in milliseconds
+        ).apply {
+            setMinUpdateIntervalMillis(5000L) // Fastest update interval: 5 seconds
+            setMaxUpdateDelayMillis(15000L) // Maximum delay: 15 seconds
+        }.build()
+
+        // Create location callback to receive location updates
+        locationCallback = object : LocationCallback() {
+            override fun onLocationResult(locationResult: LocationResult) {
+                super.onLocationResult(locationResult)
+                locationResult.lastLocation?.let { location ->
+                    currentLatitude = location.latitude
+                    currentLongitude = location.longitude
+                    currentAltitude = if (location.hasAltitude()) location.altitude else null
+                    updateLocationUI()
+                }
+            }
+        }
+
         // Request location permissions on first launch
         checkAndRequestLocationPermissions()
     }
@@ -126,8 +166,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
 
-        if (!hasFineLocation && !hasCoarseLocation) {
+        if (hasFineLocation || hasCoarseLocation) {
+            // Permission already granted, start location updates
+            hasLocationPermission = true
+            startLocationUpdates()
+        } else {
             // Show rationale dialog before requesting permission
+            hasLocationPermission = false
             showLocationPermissionRationale()
         }
     }
@@ -170,12 +215,18 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         magnetometer?.let {
             sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
         }
+        // Resume location updates if permission is granted
+        if (hasLocationPermission) {
+            startLocationUpdates()
+        }
     }
 
     override fun onPause() {
         super.onPause()
         // Unregister sensor listeners to save battery
         sensorManager.unregisterListener(this)
+        // Stop location updates to save battery
+        stopLocationUpdates()
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -298,5 +349,66 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val directions = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
         val index = ((currentAzimuth + 22.5f) / 45f).toInt() % 8
         return directions[index]
+    }
+
+    /**
+     * Starts location updates from FusedLocationProviderClient.
+     * Requires location permission to be granted.
+     */
+    private fun startLocationUpdates() {
+        if (!hasLocationPermission) {
+            return
+        }
+
+        try {
+            fusedLocationClient.requestLocationUpdates(
+                locationRequest,
+                locationCallback,
+                Looper.getMainLooper()
+            )
+        } catch (e: SecurityException) {
+            // Permission was revoked
+            hasLocationPermission = false
+            updateLocationUI()
+        }
+    }
+
+    /**
+     * Stops location updates to conserve battery.
+     */
+    private fun stopLocationUpdates() {
+        fusedLocationClient.removeLocationUpdates(locationCallback)
+    }
+
+    /**
+     * Updates the location-related UI components (coordinates and altitude).
+     * Displays GPS coordinates with hemisphere indicators and altitude in meters.
+     * Shows appropriate messages when permission is denied or GPS fix is unavailable.
+     */
+    private fun updateLocationUI() {
+        if (!hasLocationPermission) {
+            coordinatesText.text = "Location permission denied"
+            altitudeText.text = "Altitude: N/A"
+            return
+        }
+
+        if (currentLatitude != null && currentLongitude != null) {
+            // Format coordinates with hemisphere indicators
+            val latHemisphere = if (currentLatitude!! >= 0) "N" else "S"
+            val lonHemisphere = if (currentLongitude!! >= 0) "E" else "W"
+            val latFormatted = String.format("%.4f", kotlin.math.abs(currentLatitude!!))
+            val lonFormatted = String.format("%.4f", kotlin.math.abs(currentLongitude!!))
+            coordinatesText.text = "$latFormatted° $latHemisphere, $lonFormatted° $lonHemisphere"
+
+            // Display altitude if available
+            if (currentAltitude != null) {
+                altitudeText.text = String.format("Altitude: %.1f m", currentAltitude)
+            } else {
+                altitudeText.text = "Altitude: N/A"
+            }
+        } else {
+            coordinatesText.text = "Waiting for GPS..."
+            altitudeText.text = "Altitude: -- m"
+        }
     }
 }
