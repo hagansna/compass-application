@@ -205,3 +205,49 @@
   ✓ Smooth 200ms interpolation for natural movement
   ✓ 360°/0° boundary handled smoothly without jumps
 - Status: COMPLETE ✓
+
+### Completed: Location Permission Request on First Launch
+- Implemented location permission request flow in MainActivity.onCreate()
+- Added checkAndRequestLocationPermissions() method to check permission status
+- Created showLocationPermissionRationale() method with AlertDialog
+- Dialog displays before permission request with clear explanation
+- Dialog title: "Location Permission Required"
+- Dialog message explains GPS coordinates and altitude features need permission
+- Dialog has two buttons:
+  - "Grant Permission" - triggers permission request
+  - "Not Now" - dismisses with informative Toast message
+- Dialog is not cancelable (setCancelable(false)) to ensure explicit user choice
+- Uses ActivityResultContracts.RequestMultiplePermissions for modern permission handling
+- Requests both ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION permissions
+- Permission callback handles three cases:
+  - Fine location granted - shows success Toast
+  - Coarse location granted - shows success Toast
+  - Both denied - shows informative message about GPS unavailability
+- Compass continues to function without location permission (GPS features unavailable)
+- Added required imports: Manifest, PackageManager, ActivityResultContracts, AlertDialog
+- Updated app/build.gradle.kts dependencies:
+  - Added androidx.test.ext:junit:1.1.5 for extended test support
+  - Added androidx.test:runner:1.5.2 for test runner
+- Created LocationPermissionTest.kt with 11 comprehensive test cases:
+  1. testLocationPermissionsAreDeclaredInManifest - Verifies permission constants exist
+  2. testPermissionRationaleDialogAppearsWhenPermissionsNotGranted - Dialog shown without permissions
+  3. testPermissionRationaleDialogHasCorrectTitle - Dialog displays properly
+  4. testPermissionRationaleDialogHasExplanatoryMessage - Dialog has explanation
+  5. testNoDialogShownWhenPermissionsAlreadyGranted - No dialog when already granted
+  6. testPermissionCheckMethodExistsAndIsCallable - Permission check works
+  7. testDialogIsNotCancelable - Dialog requires explicit choice
+  8. testPermissionCheckOccursInOnCreate - Permission check happens in onCreate
+  9. testBothFineAndCoarseLocationPermissionsRequested - Both permissions requested
+  10. testDialogAppearsImmediatelyOnFirstLaunch - Dialog appears immediately
+  11. testDialogExplainsWhyPermissionIsNeeded - Dialog provides explanation
+- Tests use Robolectric with mock sensors to prevent activity finish in tests
+- Added ShadowSensor.newInstance() for accelerometer and magnetometer mocks
+- All 110 unit tests passing successfully
+- Manual verification confirms PRD requirements met (lines 154-161):
+  ✓ Location permission dialog appears immediately on first launch
+  ✓ Dialog appears within 1 second (immediately in onCreate)
+  ✓ Dialog explains why permission needed (GPS coordinates and altitude features)
+  ✓ User can grant or deny permission
+  ✓ App continues to function if permission denied (compass works, GPS unavailable)
+- Committed changes to git repository
+- Status: COMPLETE ✓

@@ -158,7 +158,7 @@
         "Verify location permission dialog appears immediately or within 1 second",
         "Verify dialog explains why permission needed"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Location",
