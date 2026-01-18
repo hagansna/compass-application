@@ -242,7 +242,7 @@
         "Verify no layout shift or rotation animation",
         "Check AndroidManifest has screenOrientation='portrait'"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "User Experience",
