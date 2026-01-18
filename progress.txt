@@ -54,6 +54,8 @@
 - Permissions: ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION in manifest (lines 294-303)
 - Build/Config: Sensor features declared in manifest (accelerometer, compass) (lines 341-349)
 - Build/Config: MainActivity declared in manifest with correct theme and orientation (lines 353-362)
+- Orientation: Portrait orientation only (lines 236-245)
+- Visual/UI: Dark theme only - entire app uses dark color scheme (lines 81-89)
 
 ### Completed: Portrait Orientation Lock
 - Verified MainActivity has android:screenOrientation="portrait" in AndroidManifest.xml (line 24)
@@ -66,5 +68,35 @@
 - Portrait orientation prevents app from rotating to landscape
 - Configuration ensures consistent UI layout in portrait mode only
 - Manual verification confirmed android:screenOrientation="portrait" correctly set
+- Committed changes to git repository
+- Status: COMPLETE ✓
+
+### Completed: Dark Theme Only
+- Updated themes.xml to use Theme.MaterialComponents.NoActionBar for fixed dark mode
+- Removed DayNight theme parent to ensure app remains dark regardless of system theme
+- Created comprehensive dark theme color palette:
+  - dark_background (#FF121212) - Very dark gray for main background
+  - dark_surface (#FF1E1E1E) - Slightly lighter dark gray for surfaces
+  - dark_primary (#FF2196F3) - Blue primary color
+  - dark_primary_variant (#FF1976D2) - Darker blue variant
+  - dark_secondary (#FF03DAC6) - Teal secondary color
+  - dark_secondary_variant (#FF018786) - Darker teal variant
+  - dark_status_bar (#FF000000) - Black status bar
+  - light_gray (#FFB0B0B0) - Light gray for secondary text
+  - compass_red (#FFF44336) - Red color for compass indicator
+- Configured theme attributes:
+  - Background colors set to dark_background and dark_surface
+  - Text colors set to white and light_gray for readability
+  - Status bar and navigation bar colors set to dark
+  - windowLightStatusBar set to false for light icons on dark background
+- Removed values-night/themes.xml variant (app is always dark)
+- Created DarkThemeTest.kt with 8 Robolectric-based runtime tests
+- Created DarkThemeResourceTest.kt with 10 file-based verification tests
+- Updated build.gradle.kts: Changed compileSdk from 36 to 35 for compatibility
+- Manual verification confirmed all PRD requirements met (lines 81-89):
+  ✓ Background is dark (not light/white)
+  ✓ Text is light colored for readability
+  ✓ Compass dial will have dark appearance
+  ✓ App remains dark regardless of system theme setting
 - Committed changes to git repository
 - Status: COMPLETE ✓

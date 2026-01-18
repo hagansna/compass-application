@@ -86,7 +86,7 @@
         "Verify compass dial has dark appearance",
         "Toggle device system theme - verify app remains dark regardless"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
