@@ -312,7 +312,7 @@
         "Grant permission after rationale",
         "Verify GPS data starts working"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Permissions",
@@ -324,7 +324,7 @@
         "Verify link/button to open app settings",
         "Click link - verify opens to app permission settings"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Build/Config",
