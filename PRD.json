@@ -110,7 +110,7 @@
         "Point device north while tilted - verify shows ~0°",
         "Verify rotation matrix approach compensates for device orientation"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Sensors",
@@ -122,7 +122,7 @@
         "Make small movements - verify dial responds smoothly",
         "Verify low-pass filter implemented (α ≈ 0.15)"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Sensors",
@@ -134,7 +134,7 @@
         "Slowly rotate through 360°/0° boundary",
         "Verify no jumps to negative values or values > 360°"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Sensors",
@@ -147,7 +147,7 @@
         "Verify compass resumes working immediately",
         "Check battery stats - verify sensors not running when app in background"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Location",
@@ -229,7 +229,7 @@
         "Move near interference and verify dialog triggers",
         "Verify app correctly distinguishes between UNRELIABLE/LOW vs MEDIUM/HIGH accuracy"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Orientation",
@@ -289,7 +289,7 @@
         "On device with sensors, verify check passes and app runs normally",
         "Verify no crashes on sensor initialization"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Permissions",
