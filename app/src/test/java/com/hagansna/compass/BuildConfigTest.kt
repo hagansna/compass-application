@@ -12,7 +12,8 @@ class BuildConfigTest {
     @Test
     fun testPlayServicesLocationDependencyExists() {
         // Read the build.gradle.kts file
-        val buildFile = File("app/build.gradle.kts")
+        // When running tests, the working directory is the module root
+        val buildFile = File("build.gradle.kts")
         assertTrue("build.gradle.kts should exist", buildFile.exists())
 
         val buildContent = buildFile.readText()
