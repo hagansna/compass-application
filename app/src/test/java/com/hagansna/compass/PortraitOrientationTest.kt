@@ -43,13 +43,13 @@ class PortraitOrientationTest {
             it.name == "com.hagansna.compass.MainActivity"
         }
 
-        assertNotNull(mainActivity, "MainActivity should be declared in AndroidManifest.xml")
+        assertNotNull("MainActivity should be declared in AndroidManifest.xml", mainActivity)
 
         // Verify screenOrientation is set to portrait
         assertEquals(
+            "MainActivity should have screenOrientation set to portrait",
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
-            mainActivity!!.screenOrientation,
-            "MainActivity should have screenOrientation set to portrait"
+            mainActivity!!.screenOrientation
         )
     }
 
@@ -61,9 +61,9 @@ class PortraitOrientationTest {
 
         // Verify the activity's requested orientation is portrait
         assertEquals(
+            "MainActivity requested orientation should be portrait at runtime",
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
-            activity.requestedOrientation,
-            "MainActivity requested orientation should be portrait at runtime"
+            activity.requestedOrientation
         )
     }
 
@@ -72,9 +72,9 @@ class PortraitOrientationTest {
         // Verify that SCREEN_ORIENTATION_PORTRAIT has the expected constant value
         // This is 1 in the Android framework
         assertEquals(
+            "SCREEN_ORIENTATION_PORTRAIT constant should equal 1",
             1,
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
-            "SCREEN_ORIENTATION_PORTRAIT constant should equal 1"
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         )
     }
 
@@ -96,15 +96,15 @@ class PortraitOrientationTest {
             it.name == "com.hagansna.compass.MainActivity"
         }
 
-        assertNotNull(mainActivity, "MainActivity should be declared in AndroidManifest.xml")
+        assertNotNull("MainActivity should be declared in AndroidManifest.xml", mainActivity)
 
         // Verify it's not landscape or sensor-based orientations
         assertTrue(
+            "MainActivity should not use any landscape orientation modes",
             mainActivity!!.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE,
-            "MainActivity should not use any landscape orientation modes"
+            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
         )
     }
 
@@ -126,14 +126,14 @@ class PortraitOrientationTest {
             it.name == "com.hagansna.compass.MainActivity"
         }
 
-        assertNotNull(mainActivity, "MainActivity should be declared in AndroidManifest.xml")
+        assertNotNull("MainActivity should be declared in AndroidManifest.xml", mainActivity)
 
         // Verify orientation is explicitly set (not unspecified or sensor-based)
         assertTrue(
+            "MainActivity should have explicit portrait orientation, not unspecified or sensor-based",
             mainActivity!!.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER,
-            "MainActivity should have explicit portrait orientation, not unspecified or sensor-based"
+            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER
         )
     }
 }
