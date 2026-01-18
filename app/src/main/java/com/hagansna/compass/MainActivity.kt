@@ -63,6 +63,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     var currentAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE
         private set
 
+    // Calibration dialog reference
+    private var calibrationDialog: AlertDialog? = null
+
     // Permission request launcher
     private val locationPermissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -227,6 +230,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         sensorManager.unregisterListener(this)
         // Stop location updates to save battery
         stopLocationUpdates()
+        // Dismiss calibration dialog to prevent window leak
+        dismissCalibrationDialog()
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -248,6 +253,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
         // Update current accuracy for calibration monitoring
         currentAccuracy = accuracy
+
+        // Only monitor magnetometer accuracy (critical for compass accuracy)
+        if (sensor.type == Sensor.TYPE_MAGNETIC_FIELD) {
+            when (accuracy) {
+                SensorManager.SENSOR_STATUS_UNRELIABLE,
+                SensorManager.SENSOR_STATUS_ACCURACY_LOW -> {
+                    // Show calibration dialog if not already showing
+                    showCalibrationDialog()
+                }
+                SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM,
+                SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> {
+                    // Accuracy improved, dismiss dialog if showing
+                    dismissCalibrationDialog()
+                }
+            }
+        }
     }
 
     /**
@@ -377,7 +398,42 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
      * Stops location updates to conserve battery.
      */
     private fun stopLocationUpdates() {
-        fusedLocationClient.removeLocationUpdates(locationCallback)
+        if (::fusedLocationClient.isInitialized) {
+            fusedLocationClient.removeLocationUpdates(locationCallback)
+        }
+    }
+
+    /**
+     * Shows a calibration dialog when magnetometer accuracy is low.
+     * Instructs user to move device in figure-8 pattern for calibration.
+     * Dialog auto-dismisses when sensor accuracy improves.
+     */
+    private fun showCalibrationDialog() {
+        // Only show if dialog is not already showing
+        if (calibrationDialog?.isShowing == true) {
+            return
+        }
+
+        calibrationDialog = AlertDialog.Builder(this)
+            .setTitle("Compass Calibration Needed")
+            .setMessage(
+                "The compass accuracy is low due to magnetic interference.\n\n" +
+                "To calibrate:\n" +
+                "1. Move away from magnetic objects (laptops, metal surfaces, speakers)\n" +
+                "2. Move your device in a figure-8 pattern\n" +
+                "3. Rotate the device in all directions\n\n" +
+                "The dialog will dismiss automatically when calibration is complete."
+            )
+            .setCancelable(false) // Dialog will auto-dismiss when accuracy improves
+            .show()
+    }
+
+    /**
+     * Dismisses the calibration dialog when magnetometer accuracy improves.
+     */
+    private fun dismissCalibrationDialog() {
+        calibrationDialog?.dismiss()
+        calibrationDialog = null
     }
 
     /**
