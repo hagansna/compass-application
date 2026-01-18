@@ -6,7 +6,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.junit.Assert.*
 
@@ -50,10 +49,13 @@ class PortraitOrientationTest {
         // Create MainActivity instance using Robolectric
         val activityController = Robolectric.buildActivity(MainActivity::class.java)
         val activity = activityController.create().start().resume().get()
-        val shadowActivity = Shadows.shadowOf(activity)
 
-        // Verify from shadow instead of direct activity access
-        val activityInfo = shadowActivity.activityInfo
+        // Get activity info from package manager
+        val activityInfo = activity.packageManager.getActivityInfo(
+            activity.componentName,
+            0
+        )
+
         assertEquals(
             "MainActivity requested orientation should be portrait at runtime",
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
