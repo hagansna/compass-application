@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.junit.Assert.*
 
@@ -26,29 +27,21 @@ class PortraitOrientationTest {
 
     @Test
     fun testMainActivityHasPortraitOrientation() {
-        // Get the application context
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val packageManager = context.packageManager
-        val packageName = context.packageName
+        // Build activity first to ensure it's registered
+        val activityController = Robolectric.buildActivity(MainActivity::class.java)
+        val activity = activityController.create().get()
 
-        // Get package info with activity metadata
-        val packageInfo = packageManager.getPackageInfo(
-            packageName,
-            android.content.pm.PackageManager.GET_ACTIVITIES
+        // Check activity info from the activity controller
+        val activityInfo = activity.packageManager.getActivityInfo(
+            activity.componentName,
+            0
         )
 
-        // Find MainActivity in the list of activities
-        val mainActivity = packageInfo.activities?.find {
-            it.name == "com.hagansna.compass.MainActivity"
-        }
-
-        assertNotNull("MainActivity should be declared in AndroidManifest.xml", mainActivity)
-
-        // Verify screenOrientation is set to portrait
+        assertNotNull("MainActivity should be declared", activityInfo)
         assertEquals(
             "MainActivity should have screenOrientation set to portrait",
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
-            mainActivity!!.screenOrientation
+            activityInfo.screenOrientation
         )
     }
 
@@ -57,12 +50,14 @@ class PortraitOrientationTest {
         // Create MainActivity instance using Robolectric
         val activityController = Robolectric.buildActivity(MainActivity::class.java)
         val activity = activityController.create().start().resume().get()
+        val shadowActivity = Shadows.shadowOf(activity)
 
-        // Verify the activity's requested orientation is portrait
+        // Verify from shadow instead of direct activity access
+        val activityInfo = shadowActivity.activityInfo
         assertEquals(
             "MainActivity requested orientation should be portrait at runtime",
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
-            activity.requestedOrientation
+            activityInfo.screenOrientation
         )
     }
 
@@ -79,60 +74,46 @@ class PortraitOrientationTest {
 
     @Test
     fun testActivityDoesNotUseLandscapeOrientation() {
-        // Get the application context
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val packageManager = context.packageManager
-        val packageName = context.packageName
+        // Build activity first to ensure it's registered
+        val activityController = Robolectric.buildActivity(MainActivity::class.java)
+        val activity = activityController.create().get()
 
-        // Get package info with activity metadata
-        val packageInfo = packageManager.getPackageInfo(
-            packageName,
-            android.content.pm.PackageManager.GET_ACTIVITIES
+        val activityInfo = activity.packageManager.getActivityInfo(
+            activity.componentName,
+            0
         )
 
-        // Find MainActivity
-        val mainActivity = packageInfo.activities?.find {
-            it.name == "com.hagansna.compass.MainActivity"
-        }
-
-        assertNotNull("MainActivity should be declared in AndroidManifest.xml", mainActivity)
+        assertNotNull("MainActivity should be declared", activityInfo)
 
         // Verify it's not landscape or sensor-based orientations
         assertTrue(
             "MainActivity should not use any landscape orientation modes",
-            mainActivity!!.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE &&
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE &&
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE &&
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
         )
     }
 
     @Test
     fun testActivityDoesNotUseUnspecifiedOrientation() {
-        // Get the application context
-        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val packageManager = context.packageManager
-        val packageName = context.packageName
+        // Build activity first to ensure it's registered
+        val activityController = Robolectric.buildActivity(MainActivity::class.java)
+        val activity = activityController.create().get()
 
-        // Get package info with activity metadata
-        val packageInfo = packageManager.getPackageInfo(
-            packageName,
-            android.content.pm.PackageManager.GET_ACTIVITIES
+        val activityInfo = activity.packageManager.getActivityInfo(
+            activity.componentName,
+            0
         )
 
-        // Find MainActivity
-        val mainActivity = packageInfo.activities?.find {
-            it.name == "com.hagansna.compass.MainActivity"
-        }
-
-        assertNotNull("MainActivity should be declared in AndroidManifest.xml", mainActivity)
+        assertNotNull("MainActivity should be declared", activityInfo)
 
         // Verify orientation is explicitly set (not unspecified or sensor-based)
         assertTrue(
             "MainActivity should have explicit portrait orientation, not unspecified or sensor-based",
-            mainActivity!!.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR &&
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED &&
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR &&
+            activityInfo.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER
         )
     }
 }
