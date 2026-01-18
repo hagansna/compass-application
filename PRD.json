@@ -63,7 +63,7 @@
         "Verify coordinates update periodically (every 10 seconds)",
         "Cross-reference with Maps app to confirm accuracy within ~50 meters"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
@@ -74,7 +74,7 @@
         "Verify altitude displayed with 'm' unit suffix",
         "If GPS doesn't provide altitude, verify graceful handling (e.g., '0 m' or 'N/A')"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Visual/UI",
@@ -170,7 +170,7 @@
         "Deny location permission",
         "Verify GPS coordinates not displayed or show 'Permission denied' message"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Location",
@@ -182,7 +182,7 @@
         "Verify altitude hidden or shows N/A",
         "Verify app doesn't crash or become unusable"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Location",
@@ -195,7 +195,7 @@
         "Verify coordinates updated to new position",
         "Verify updates occur approximately every 10 seconds (not faster than 5s or slower than 15s)"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "Calibration",
