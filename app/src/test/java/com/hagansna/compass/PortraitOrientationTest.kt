@@ -8,9 +8,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
+import org.junit.Assert.*
 
 /**
  * Test suite to verify portrait orientation requirement
@@ -50,7 +48,7 @@ class PortraitOrientationTest {
         // Verify screenOrientation is set to portrait
         assertEquals(
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
-            mainActivity.screenOrientation,
+            mainActivity!!.screenOrientation,
             "MainActivity should have screenOrientation set to portrait"
         )
     }
@@ -102,7 +100,7 @@ class PortraitOrientationTest {
 
         // Verify it's not landscape or sensor-based orientations
         assertTrue(
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE &&
+            mainActivity!!.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE,
@@ -132,7 +130,7 @@ class PortraitOrientationTest {
 
         // Verify orientation is explicitly set (not unspecified or sensor-based)
         assertTrue(
-            mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED &&
+            mainActivity!!.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR &&
             mainActivity.screenOrientation != ActivityInfo.SCREEN_ORIENTATION_USER,
             "MainActivity should have explicit portrait orientation, not unspecified or sensor-based"

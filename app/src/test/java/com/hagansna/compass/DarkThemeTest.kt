@@ -2,7 +2,6 @@ package com.hagansna.compass
 
 import android.content.res.Configuration
 import android.graphics.Color
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
