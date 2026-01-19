@@ -254,7 +254,7 @@
         "Verify screen dims and turns off after timeout",
         "Verify app doesn't force screen to stay on (no WAKE_LOCK or FLAG_KEEP_SCREEN_ON)"
       ],
-      "passes": false
+      "passes": true
     },
     {
       "category": "User Experience",

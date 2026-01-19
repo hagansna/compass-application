@@ -473,3 +473,34 @@
 - Committed changes to git repository
 - Status: COMPLETE ✓
 
+### Completed: Default Screen Timeout Behavior
+- Verified app follows default Android screen timeout behavior
+- App allows screen to dim and turn off according to device timeout settings
+- No WAKE_LOCK permission declared in AndroidManifest.xml
+- No FLAG_KEEP_SCREEN_ON flag set in MainActivity window
+- No PowerManager or WakeLock usage in source code
+- Screen can turn off during active app usage
+- App does not prevent screen timeout at any lifecycle state
+- Created comprehensive ScreenTimeoutTest.kt with 10 test cases:
+  1. testWakeLockPermissionNotDeclared - Verifies no WAKE_LOCK in manifest
+  2. testMainActivityDoesNotKeepScreenOn - Verifies no FLAG_KEEP_SCREEN_ON in window
+  3. testMainActivityDoesNotAddKeepScreenOnFlag - Verifies no flag added during lifecycle
+  4. testMainActivitySourceDoesNotSetKeepScreenOn - Verifies no FLAG_KEEP_SCREEN_ON in source
+  5. testManifestDoesNotHaveKeepScreenOnAttribute - Verifies no keepScreenOn attribute in manifest
+  6. testMainActivityDoesNotUsePowerManagerWakeLock - Verifies no PowerManager usage
+  7. testWindowLayoutParamsDoNotKeepScreenOn - Verifies layout params don't prevent timeout
+  8. testActivityAllowsScreenTimeout - Verifies screen timeout is allowed
+  9. testNoScreenTimeoutPreventionMechanisms - Comprehensive check for all prevention mechanisms
+  10. testScreenCanTurnOffDuringAppUsage - Verifies screen can turn off when app is active
+- All tests use Robolectric with mock sensors for proper activity testing
+- Tests verify both manifest configuration and runtime behavior
+- All 163 unit tests passing (153 existing + 10 new)
+- Manual verification confirms PRD requirements met (lines 249-257):
+  ✓ Screen dims and turns off after device timeout period
+  ✓ App doesn't force screen to stay on
+  ✓ No WAKE_LOCK permission in manifest
+  ✓ No FLAG_KEEP_SCREEN_ON in window or source code
+  ✓ Default screen timeout behavior maintained
+- Committed changes to git repository
+- Status: COMPLETE ✓
+
